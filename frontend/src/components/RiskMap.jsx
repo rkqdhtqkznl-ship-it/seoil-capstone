@@ -35,17 +35,38 @@ export function labelEl(name, onClick) {
   return el
 }
 
-// S-04 위치 선택 지도: 어두운 원 안의 학교 아이콘 + 아래 학교 이름
-export function schoolBadgeEl(name, onClick) {
-  const el = makeEl('<div style="width:40px;height:40px;border-radius:50%;background:#ff007a;border:2px solid #fff;display:grid;place-items:center;font-size:20px;box-shadow:0 2px 8px rgba(20,30,60,.35)">🏫</div>',
-    'display:flex;flex-direction:column;align-items:center;cursor:pointer;', name, onClick)
+// S-04 위치 선택 지도: 학교 아이콘 + 아래 학교 이름
+export function schoolBadgeEl(name, onClick, offsetY = 0) {
+  const el = makeEl(
+    '<div style="width:40px;height:40px;border-radius:50%;background:#ff007a;border:2px solid #fff;display:grid;place-items:center;font-size:20px;box-shadow:0 2px 8px rgba(20,30,60,.35)">🏫</div>',
+    `display:flex;flex-direction:column;align-items:center;cursor:pointer;transform:translateY(${offsetY}px);`,
+    name,
+    onClick
+  )
+
   const label = document.createElement('div')
   label.textContent = name
   label.style.cssText = 'margin-top:4px;font-size:13px;font-weight:500;color:#1f2937;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff,0 0 4px #fff;'
+
   el.appendChild(label)
   return el
 }
+// 겹치는 초등학교와 병설유치원만 화면상 위치 분리
+const SEPARATE_SCHOOLS = ['중곡', '동원', '묵현']
 
+function facilityMarkerOffsetY(z) {
+  const name = String(z.name || '')
+  const type = String(z.type || '').trim()
+
+  const target = SEPARATE_SCHOOLS.some(keyword => name.includes(keyword))
+
+  if (!target) return 0
+
+  if (type === '초등학교') return -32
+  if (type === '유치원') return 32
+
+  return 0
+}
 // S-04 위치 선택 지도: 불법주정차 단속 지점 (어두운 원 + 자동차)
 export const carBadgeEl = (title, onClick) => makeEl(CAR,
   'width:36px;height:36px;border-radius:50%;background:#3d424f;border:2px solid #fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(20,30,60,.35);', title, onClick)
@@ -213,20 +234,40 @@ export default function RiskMap({
     }
 
     // 스쿨존
-    data.zones.filter(z => z.lat != null && (isPicker || show.school)).forEach(z => {
-      if (isPicker) {
-        overlay(z.lat, z.lng, schoolBadgeEl(z.name, () => choose(z.lat, z.lng)), 20, 0.4)
-        return
-      }
-      const circle = new kakao.maps.Circle({
-        map, center: ll(z.lat, z.lng), radius: 300, zIndex: 1,
-        strokeWeight: 2, strokeColor: '#ea609d', strokeOpacity: 0.45, strokeStyle: 'dash',
-        fillColor: '#ff79b7', fillOpacity: 0.10,
-      })
-      onShapeClick(circle, z)
-      shapes.push(circle)
-      if (level <= 6) overlay(z.lat, z.lng, schoolBadgeEl(z.name, () => choose(z.lat, z.lng)), 20)
-    })
+    // 스쿨존 및 학교·유치원 마커
+data.zones.filter(z => z.lat != null && (isPicker || show.school)).forEach(z => {
+
+  const offsetY = facilityMarkerOffsetY(z)
+
+  if (isPicker) {
+    overlay(
+      z.lat,
+      z.lng,
+      schoolBadgeEl(z.name, () => choose(z.lat, z.lng), offsetY),
+      20,
+      0.4
+    )
+    return
+  }
+
+  const circle = new kakao.maps.Circle({
+    map, center: ll(z.lat, z.lng), radius: 300, zIndex: 1,
+    strokeWeight: 2, strokeColor: '#ea609d', strokeOpacity: 0.45, strokeStyle: 'dash',
+    fillColor: '#ff79b7', fillOpacity: 0.10,
+  })
+
+  onShapeClick(circle, z)
+  shapes.push(circle)
+
+  if (level <= 6) {
+    overlay(
+      z.lat,
+      z.lng,
+      schoolBadgeEl(z.name, () => choose(z.lat, z.lng), offsetY),
+      20
+    )
+  }
+})
 
     // 단속 CCTV (지도 화면)
     if (!isPicker && show.cctv) {
