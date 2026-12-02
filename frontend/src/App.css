@@ -205,8 +205,53 @@ button.legend-row:hover { background: #f3f5fa; }
 .btn-outline-primary, .empty-notice .btn-outline { border-color: var(--primary); color: var(--primary); border-radius: 8px; padding: 9px 26px; }
 .empty-notice .btn-outline:hover:not(:disabled) { background: #f1f4ff; }
 
-.detail-list > div { padding: 24px 16px; }
-.detail-list dd { white-space: nowrap; }
+/* 상세내역 글자 잘림 방지 */
+.detail-list > div {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 16px;
+}
+
+.detail-list dt {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.6;
+}
+
+.detail-list dd {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  text-align: right;
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.6;
+}
+
+.detail-list dd b,
+.detail-list dd small {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.detail-list dd small {
+  display: inline;
+}
+
+.detail-box,
+.detail-list {
+  min-width: 0;
+}
+
+.source-note {
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  line-height: 1.7;
+}
 
 /* ===== S-04 익명 제보 작성 (시안 그대로) ===== */
 .sidebar.plain .side-item .radio { display: none; }
@@ -282,6 +327,29 @@ button.legend-row:hover { background: #f3f5fa; }
   .report-map { height: 420px; }
   .picker-legend { display: none; }
   .form-actions .btn-lg { flex: 1; }
+  .detail-panel {
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.detail-body {
+  min-width: 0;
+}
+
+.detail-list > div {
+  gap: 8px;
+  padding: 16px 12px;
+}
+
+.detail-list dt,
+.detail-list dd {
+  font-size: 13px;
+}
+
+.detail-list dd b {
+  font-size: 15px;
+}
 }
 
 

@@ -55,9 +55,11 @@ export default function MapPage({ store, resetKey, onReset }) {
   const [mapError, setMapError] = useState(false)
   const [mapKey, setMapKey] = useState(0)
   const [dataRetrying, setDataRetrying] = useState(false)
-  const [layers, setLayers] = useState({grid:true,school:true,cctv:true,enforcement:true,report:true})
+  const [layers, setLayers] = useState({grid:true,school:true,cctv:true,enforcement:true,report:true, school_name:true})
   const [riskFilter, setRiskFilter] = useState('all')
   const [schoolOnly, setSchoolOnly] = useState(false)
+
+
   const view = useMemo(() => {
     const ok = p => (riskFilter === 'all' || store.levelAt(p.lat,p.lng) === Number(riskFilter)) && (!schoolOnly || nearSchoolZone(p,store.zones))
     return {...store.mapData, grids:store.grids.filter(g => (riskFilter === 'all' || g.level === Number(riskFilter)) && (!schoolOnly || nearSchoolZone(g.center,store.zones,CELL_HALF_DIAGONAL))), enforcement:store.enforcement.filter(ok),reports:store.reports.filter(ok)}
@@ -203,7 +205,7 @@ export default function MapPage({ store, resetKey, onReset }) {
         onRetry={retryConnection}
       /></div>}
 
-      <details className="layer-controls"><summary>지도 표시 · 필터</summary>{Object.entries({grid:'위험도 격자',school:'스쿨존',cctv:'단속 CCTV',enforcement:'불법주정차 단속',report:'사용자 제보'}).map(([key,label])=><label key={key}><input type="checkbox" checked={layers[key]} onChange={e=>setLayers(v=>({...v,[key]:e.target.checked}))}/>{label}</label>)}
+      <details className="layer-controls"><summary>지도 표시 · 필터</summary>{Object.entries({grid:'위험도 격자',school:'스쿨존',cctv:'단속 CCTV',enforcement:'불법주정차 단속',report:'사용자 제보', school_name:'학교 이름 표시'}).map(([key,label])=><label key={key}><input type="checkbox" checked={layers[key]} onChange={e=>setLayers(v=>({...v,[key]:e.target.checked}))}/>{label}</label>)}
       <select aria-label="위험도 필터" value={riskFilter} onChange={e=>setRiskFilter(e.target.value)}><option value="all">위험도 전체</option>{LEVELS.slice(1).map(l=><option key={l.level} value={l.level}>{l.level}단계 {l.label}</option>)}</select>
       <label><input type="checkbox" checked={schoolOnly} onChange={e=>setSchoolOnly(e.target.checked)}/>스쿨존 주변만 보기</label></details>
       {!grid && !report && <Legend className="map-legend" />}

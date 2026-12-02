@@ -36,7 +36,7 @@ export function labelEl(name, onClick) {
 }
 
 // S-04 위치 선택 지도: 학교 아이콘 + 아래 학교 이름
-export function schoolBadgeEl(name, onClick, offsetY = 0) {
+export function schoolBadgeEl(name, onClick, offsetY = 0, showName = true) {
   const el = makeEl(
     '<div style="width:40px;height:40px;border-radius:50%;background:#ff007a;border:2px solid #fff;display:grid;place-items:center;font-size:20px;box-shadow:0 2px 8px rgba(20,30,60,.35)">🏫</div>',
     `display:flex;flex-direction:column;align-items:center;cursor:pointer;transform:translateY(${offsetY}px);`,
@@ -44,11 +44,13 @@ export function schoolBadgeEl(name, onClick, offsetY = 0) {
     onClick
   )
 
-  const label = document.createElement('div')
-  label.textContent = name
-  label.style.cssText = 'margin-top:4px;font-size:13px;font-weight:500;color:#1f2937;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff,0 0 4px #fff;'
+  if (showName) {
+    const label = document.createElement('div')
+    label.textContent = name
+    label.style.cssText = 'margin-top:4px;font-size:13px;font-weight:500;color:#1f2937;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff,0 0 4px #fff;'
+    el.appendChild(label)
+  }
 
-  el.appendChild(label)
   return el
 }
 // 겹치는 초등학교와 병설유치원만 화면상 위치 분리
@@ -263,9 +265,14 @@ data.zones.filter(z => z.lat != null && (isPicker || show.school)).forEach(z => 
     overlay(
       z.lat,
       z.lng,
-      schoolBadgeEl(z.name, () => choose(z.lat, z.lng), offsetY),
-      20
-    )
+      schoolBadgeEl(
+      z.name,
+      () => choose(z.lat, z.lng),
+      offsetY,
+      show.school_name !== false
+    ),
+    20
+  )
   }
 })
 
