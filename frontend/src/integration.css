@@ -108,3 +108,33 @@
 .map-dashboard .stat-icon-enforcement,
 .map-dashboard .stat-icon-report { background: transparent; }
 .map-dashboard .stat-icon svg { width: 26px; height: 30px; }
+
+
+/* 모바일 지도 범례: 기본 접힘으로 지도 가림 최소화 */
+.legend-mobile-toggle { display: none; }
+@media (max-width: 700px) {
+  .map-dashboard .map-legend {
+    top: 108px; right: 10px; left: auto; bottom: auto;
+    width: auto; max-width: min(210px, calc(100% - 20px));
+    padding: 0; border: 1px solid #dce5f1; border-radius: 12px;
+    background: rgba(255,255,255,.96); box-shadow: 0 4px 14px #19355e20;
+  }
+  .map-dashboard .map-legend .legend-mobile-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    width: 100%; min-height: 40px; padding: 0 12px; border: 0;
+    border-radius: 12px; background: transparent; color: #294366;
+    font-size: 12px; font-weight: 800; text-align: left; cursor: pointer;
+  }
+  .map-dashboard .map-legend .legend-mobile-toggle span:last-child {
+    color: #4779d9; font-size: 11px; white-space: nowrap;
+  }
+  .map-dashboard .map-legend h2 { display: none; }
+  .map-dashboard .map-legend .legend-items { display: none; padding: 0 10px 8px; }
+  .map-dashboard .map-legend:not(.mobile-collapsed) { width: 190px; padding: 0; }
+  .map-dashboard .map-legend:not(.mobile-collapsed) .legend-items {
+    display: block; max-height: 190px; overflow-y: auto;
+  }
+  .map-dashboard .map-legend .legend-row { gap: 8px; padding: 5px 2px; }
+  .map-dashboard .map-legend .legend-swatch { width: 14px; height: 14px; }
+  .map-dashboard .map-legend .legend-name { font-size: 12px; }
+}
