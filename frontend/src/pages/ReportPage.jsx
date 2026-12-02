@@ -55,7 +55,7 @@ export default function ReportPage({ store }) {
   return (
     <section className="content-card report-card integrated-report"><div className="eyebrow">COMMUNITY REPORT</div><h1>위험 지점 제보하기</h1><p className="page-intro">지도에서 위치를 고르고 위험 유형과 메모를 입력하세요.</p><div className="report-layout">
       {result && <div className={`notice ${result.ok ? '' : 'error-notice'}`} role="status">
-        {result.ok ? (result.mode === 'demo' ? '데모 모드: 이 브라우저에 저장했습니다.' : '제보가 접수되었습니다.') : `제보 저장 실패: ${result.reason}. 입력 내용을 유지했습니다. 다시 제출해 주세요.`}
+        {result.ok ? (result.mode === 'demo' ? '데모 모드: 이 브라우저에 저장했습니다.' : '제보가 접수되었습니다.') : `제보 저장 실패: ${result.reason} 입력 내용을 유지했습니다. 다시 제출해 주세요.`}
         {result.ok && <><button type="button" className="text-button" onClick={()=>navigate('/',{state:{focus:{...point,level:3},point}})}>지도에서 보기</button><button type="button" className="text-button" onClick={()=>{setPoint(null);setMemo('');setType('');setResult(null)}}>새 제보 작성</button></>}
       </div>}
       <section className="report-map" aria-label="제보 위치 선택 지도">
