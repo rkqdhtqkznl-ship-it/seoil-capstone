@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import RiskMap from './RiskMap'
 import { loadKakao, searchPlace } from '../lib/kakao'
 import { LEVELS } from '../lib/risk'
@@ -10,7 +10,7 @@ const DOTS = LEVELS.slice(1).map((l, i) => [DOT_COLORS[i], `${l.level}단계 ${l
 // S-04 제보 화면의 위치 선택 지도: 주소·장소 검색, 학교·단속 지점 아이콘, 위험도 범례, 확대/축소 버튼.
 // 지도나 아이콘을 누르면 그 위치가 선택되고, 파란 핀과 "이 위치로 제보하시겠습니까?" 말풍선이 표시됩니다.
 export default function LocationPicker({ value, onChange, data, onError, userLocation }) {
-  const [focus, setFocus] = useState(null)
+  const [focus, setFocus] = useState(() => value ? {lat: value.lat,lng: value.lng,level: 3,nonce: Date.now(),} : null)
   const [query, setQuery] = useState('')
   const [message, setMessage] = useState('')
   const mapData = useMemo(() => data, [data])
@@ -30,7 +30,17 @@ export default function LocationPicker({ value, onChange, data, onError, userLoc
       setMessage('검색하지 못했어요. 잠시 후 다시 시도해 주세요.')
     }
   }
+  // 지도 페이지에서 전달된 위치가 바뀌면 해당 위치로 지도 이동
+  useEffect(() => {
+    if (!value) return
 
+    setFocus({
+      lat: value.lat,
+      lng: value.lng,
+      level: 3,
+      nonce: Date.now(),
+    })
+  }, [value?.lat, value?.lng])
   return (
     <div className="picker">
       <RiskMap data={mapData} variant="picker" zoomUi level={4} initialLevel={4} focus={focus}

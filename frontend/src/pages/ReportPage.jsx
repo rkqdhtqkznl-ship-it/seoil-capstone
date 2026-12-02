@@ -21,6 +21,26 @@ export default function ReportPage({ store }) {
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState(null)
 
+
+
+  // 지도 페이지에서 전달받은 위치가 있으면 새 위치로 갱신합니다.
+  useEffect(() => {
+   const incomingPoint = location.state?.point
+
+    if (
+      incomingPoint &&
+      Number.isFinite(Number(incomingPoint.lat)) &&
+      Number.isFinite(Number(incomingPoint.lng))
+    ) {
+      setPoint({
+        lat: Number(incomingPoint.lat),
+        lng: Number(incomingPoint.lng),
+      })
+      setErrors({})
+      setResult(null)
+    }
+  }, [location.key])
+
   // 선택한 위치의 주소를 읽기 전용 입력창에 표시합니다.
   useEffect(() => {
     if (!point) { setAddress(''); return undefined }
