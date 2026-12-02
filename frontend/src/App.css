@@ -303,3 +303,9 @@ button.legend-row:hover { background: #f3f5fa; }
 .school-search-panel .btn:disabled { opacity: .6; cursor: wait; }
 @media (min-width: 861px) { .map-screen:has(.detail-panel) .school-search-panel { width: min(480px, calc(100% - 420px)); } }
 @media (max-width: 860px) { .school-search-panel { top: 12px; left: 12px; width: calc(100% - 24px); } }
+.brand-mark img {
+  width: 110%;
+  height: 110%;
+  object-fit: contain;
+  border-radius: 8px;
+}

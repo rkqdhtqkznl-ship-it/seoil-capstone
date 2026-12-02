@@ -18,7 +18,7 @@ function Shell() {
   navigate('/',{state:{reportId:selected?.kind === 'report' ? selected.item.id : null,focus:focus ? {...focus,nonce:Date.now()} : null,point:point?.lat != null ? {lat:point.lat,lng:point.lng} : null}})
  }
  return <div className="app-shell">
-  <header className="topbar"><Link to="/" className="map-home-link" reloadDocument><div className="brand-mark">✦</div><div className="brand-copy"><div className="brand-title">현재가 미래로</div><div className="brand-subtitle">중랑구 어린이 통학로 안전지도</div></div></Link><div className="top-spacer"/><div className="top-message">아이들의 안전한 등굣길, 함께 만들어요</div></header>
+  <header className="topbar"><Link to="/" className="map-home-link" reloadDocument><div className="brand-mark"><img src="/icon.jpeg" alt="로고"/></div><div className="brand-copy"><div className="brand-title">현재가 미래로</div><div className="brand-subtitle">중랑구 어린이 통학로 안전지도</div></div></Link><div className="top-spacer"/><div className="top-message">아이들의 안전한 등굣길, 함께 만들어요</div></header>
   <div className="workspace"><aside className="sidebar"><div className="nav-caption">메뉴</div>{NAV.map(n=><NavLink key={n.to} to={n.to} end className={({isActive})=>`nav-item ${isActive?'active':''}`}><span className="nav-icon">{n.icon}</span>{n.label}</NavLink>)}<div className="sidebar-bottom"><strong>안전한 통학로</strong><span>우리 동네 위험정보를 함께 확인해요.</span></div></aside>
   <main className="main-content"><Routes>
    <Route path="/" element={<MapPage store={store} resetKey={resetKey} onReset={()=>setResetKey(k=>k+1)}/>}/>
