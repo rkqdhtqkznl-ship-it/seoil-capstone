@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FR-02 위험지수 단위 테스트</title>
+<style>
+  body { font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; margin: 24px; color: #1d1d1f; background: #fff; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .meta { color: #555; font-size: 13px; margin: 0 0 12px; }
+  #summary { font-size: 16px; font-weight: 700; padding: 10px 14px; border-radius: 6px; display: inline-block; margin-bottom: 14px; }
+  #summary.ok { background: #e7f6ec; color: #1a7f37; }
+  #summary.ng { background: #fdecea; color: #c62828; }
+  table { border-collapse: collapse; font-size: 13px; }
+  th, td { border: 1px solid #d0d7de; padding: 4px 8px; text-align: left; }
+  th { background: #f6f8fa; }
+  td.r { font-weight: 700; }
+  td.PASS { color: #1a7f37; }
+  td.FAIL { color: #c62828; background: #fdecea; }
+  tr.group td { background: #f6f8fa; font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>FR-02 위험지수 단위 테스트 (RGN2-59)</h1>
+<p class="meta">대상: src/lib/risk.js / 기준: Jira RGN2-59 (최대 50점 · 10점 단위 5단계 · CCTV 제외) / 실행: <span id="ran"></span></p>
+<div id="summary">실행 중…</div>
+<table>
+  <thead><tr><th>TC</th><th>대상 함수</th><th>입력</th><th>기대 결과</th><th>실제 결과</th><th>판정</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+
+<script type="module">
+import { MAX_SCORE, LEVELS, scoreFromCount, levelFromScore, buildGrids, cellOf, cellBounds, distanceM } from '../src/lib/risk.js'
+
+const gridOf = (count, cctvs = []) => buildGrids([{ lat: 37.6, lng: 127.09, count }], cctvs, [])[0]
+const c = cellBounds(37.6, 127.09)
+const D = c.north - c.south
+
+// [TC, 대상 함수, 입력 설명, 실행, 기대 결과]
+const groups = [
+  ['위험 단계 — 경계값 (10/11 · 20/21 · 30/31 · 40/41점, 최대 50점)', [
+    ['TC-01', 'levelFromScore', '1점', () => levelFromScore(1), 1],
+    ['TC-02', 'levelFromScore', '10점', () => levelFromScore(10), 1],
+    ['TC-03', 'levelFromScore', '11점', () => levelFromScore(11), 2],
+    ['TC-04', 'levelFromScore', '20점', () => levelFromScore(20), 2],
+    ['TC-05', 'levelFromScore', '21점', () => levelFromScore(21), 3],
+    ['TC-06', 'levelFromScore', '30점', () => levelFromScore(30), 3],
+    ['TC-07', 'levelFromScore', '31점', () => levelFromScore(31), 4],
+    ['TC-08', 'levelFromScore', '40점', () => levelFromScore(40), 4],
+    ['TC-09', 'levelFromScore', '41점', () => levelFromScore(41), 5],
+    ['TC-10', 'levelFromScore', '50점 (최대)', () => levelFromScore(50), 5],
+    ['TC-11', 'LEVELS', '범례 점수 범위', () => LEVELS.slice(1).map(l => l.range).join(' '), '1~10점 11~20점 21~30점 31~40점 41~50점'],
+  ]],
+  ['단속 건수 점수 — 최대 50점', [
+    ['TC-12', 'MAX_SCORE', '최대 점수', () => MAX_SCORE, 50],
+    ['TC-13', 'scoreFromCount', '0건', () => scoreFromCount(0), 0],
+    ['TC-14', 'scoreFromCount', '1건', () => scoreFromCount(1), 1],
+    ['TC-15', 'scoreFromCount', '50건', () => scoreFromCount(50), 50],
+    ['TC-16', 'scoreFromCount', '51건', () => scoreFromCount(51), 50],
+    ['TC-17', 'scoreFromCount', '376건 (실데이터 최대)', () => scoreFromCount(376), 50],
+  ]],
+  ['CCTV 제외 확인', [
+    ['TC-18', 'cctvDeduction', 'CCTV 0m', () => gridOf(30, [c.center]).risk, 30],
+    ['TC-19', 'cctvDeduction', 'CCTV 50m', () => gridOf(30, [{ lat: c.center.lat + 50 / 111320, lng: c.center.lng }]).risk, 30],
+    ['TC-20', 'cctvDeduction', 'CCTV 100m', () => gridOf(30, [{ lat: c.center.lat + 100 / 111320, lng: c.center.lng }]).risk, 30],
+    ['TC-21', 'buildGrids', '30건 + 격자 중심에 CCTV', () => gridOf(30, [c.center]).risk, 30],
+  ]],
+  ['격자 1개 결과 (buildGrids)', [
+    ['TC-22', 'buildGrids', '30건 → 점수·단계', () => { const g = gridOf(30); return `${g.risk}점 ${g.level}단계 ${LEVELS[g.level].label}` }, '30점 3단계 주의'],
+    ['TC-23', 'buildGrids', '80건 → 점수·단계', () => { const g = gridOf(80); return `${g.risk}점 ${g.level}단계 ${LEVELS[g.level].label}` }, '50점 5단계 위험'],
+    ['TC-24', 'buildGrids', '같은 칸 1건 + 1건 합산', () => buildGrids([{ lat: 37.6, lng: 127.09, count: 1 }, { lat: 37.6001, lng: 127.0901, count: 1 }], [], [])[0].risk, 2],
+  ]],
+  ['격자 ID (100m 격자)', [
+    ['TC-25', 'cellOf', '기준점 (37.5, 127.0)', () => cellOf(37.5, 127.0).key, '0_0'],
+    ['TC-26', 'cellOf', '기준점 바로 남쪽 (37.4999999, 127.0)', () => cellOf(37.4999999, 127.0).key, '-1_0'],
+    ['TC-27', 'cellOf', '(37.6, 127.09)', () => cellOf(37.6, 127.09).key, '111_79'],
+    ['TC-28', 'cellOf', '같은 격자 안 두 점(약 30m 차이)', () => cellOf(c.center.lat, c.center.lng).key === cellOf(c.center.lat + 0.0002, c.center.lng + 0.0002).key, true],
+    ['TC-29', 'cellOf', '중심에서 북쪽으로 100m 이동', () => cellOf(c.center.lat + D, c.center.lng).key, '112_79'],
+    ['TC-30', 'cellBounds', '가로·세로 길이 100m (±1m)', () => {
+      const w = distanceM({ lat: c.south, lng: c.west }, { lat: c.south, lng: c.east })
+      const h = distanceM({ lat: c.south, lng: c.west }, { lat: c.north, lng: c.west })
+      return Math.abs(w - 100) <= 1 && Math.abs(h - 100) <= 1 }, true],
+  ]],
+]
+
+const rows = document.getElementById('rows')
+let pass = 0, total = 0
+for (const [title, cases] of groups) {
+  rows.insertAdjacentHTML('beforeend', `<tr class="group"><td colspan="6">${title}</td></tr>`)
+  for (const [id, fn, input, run, expect] of cases) {
+    let got
+    try { got = run() } catch (e) { got = `오류: ${e.message}` }
+    const r = got === expect ? 'PASS' : 'FAIL'
+    total++; if (r === 'PASS') pass++
+    rows.insertAdjacentHTML('beforeend',
+      `<tr><td>${id}</td><td>${fn}</td><td>${input}</td><td>${expect}</td><td>${got}</td><td class="r ${r}">${r}</td></tr>`)
+  }
+}
+const s = document.getElementById('summary')
+s.textContent = `전체 ${total}건 중 ${pass}건 PASS` + (pass === total ? ' — 전부 통과' : ` — FAIL ${total - pass}건`)
+s.className = pass === total ? 'ok' : 'ng'
+document.getElementById('ran').textContent = new Date().toLocaleString('ko-KR')
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+/* test 4페이지 외형과 develop의 지도·제보 동작을 연결하는 배치 */
+.app-shell .topbar { height: 78px; }
+.map-dashboard .map-screen { position: relative; height: 650px; min-height: 480px; overflow: hidden; }
+.map-dashboard .map-wrap, .map-dashboard .map-canvas { width:100%;height:100%; }
+.map-dashboard .map-toolbar { display:flex; justify-content:space-between; }
+.map-dashboard .layer-controls { position:absolute;right:16px;bottom:100px;z-index:25;background:white;padding:12px;border-radius:12px;box-shadow:0 4px 15px #0002;max-width:240px; }
+.layer-controls label { display:flex;align-items:center;gap:8px;padding:5px; }
+.layer-controls select { width:100%;margin-top:8px; }
+.map-dashboard .school-search-panel { max-width:calc(100% - 300px); }
+.map-dashboard .map-legend { top:20px; right:40px; }
+.map-dashboard .map-data-note { max-width:calc(100% - 40px); }
+.integrated-report .report-layout { display:grid;grid-template-columns: minmax(0,1fr) minmax(280px,1fr);gap:24px; }
+.integrated-report .report-layout > .notice { grid-column:1/-1; }
+.integrated-report .report-map { min-height:480px;position:relative; }
+.integrated-report .report-input-card { min-width:0; }
+.integrated-report .report-input-card h1 { font-size:22px; }
+.integrated-report .field { width:100%; }
+.integrated-report .report-actions { display:flex;justify-content:flex-end;gap:12px;margin-top:20px; }
+.map-dashboard .map-popup { z-index:60; }
+@media(max-width:860px) {
+ .integrated-report .report-layout { grid-template-columns:1fr; }
+ .integrated-report .report-map { height:360px;min-height:360px; }
+ .map-dashboard .map-screen { height:650px; }
+ .map-dashboard .school-search-panel { max-width:calc(100% - 24px); }
+ .map-dashboard .map-legend { top:100px;right:12px;max-width:190px;font-size:12px; }
+ .map-dashboard .layer-controls { max-width:200px;bottom:100px; }
+}
+.app-shell .sidebar { width:auto;min-width:0; }
+.integrated-report.report-card { max-width:1200px; }
+.integrated-report .report-layout { height:auto;min-height:0;padding:0;background:transparent; }
+.map-dashboard .detail-panel { top:100px;max-height:calc(100% - 120px); }
+@media(max-width:700px) { .app-shell .sidebar { width:100%; } .map-dashboard .detail-panel { left:12px;right:12px;width:auto;top:100px; } }
+
+.gps-message { margin: 0; padding: 10px 16px; color: #854d0e; background: #fef9c3; font-size: 14px; }
+.map-toolbar .locate-button:first-of-type { margin-left: auto; }
+.map-toolbar .locate-button:disabled { opacity: .5; cursor: not-allowed; }
+
+
+/* PR #10: 제보 작성 및 내 제보 화면 */
+.integrated-report.report-card {
+  max-width: 1320px;
+  padding: clamp(20px, 3vw, 32px);
+  border-color: #d8e4f6;
+  border-radius: 20px;
+}
+.integrated-report .report-layout {
+  margin-top: 8px;
+  padding-top: 20px;
+  border-top: 1px solid #d8e4f6;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+}
+.integrated-report .report-map {
+  border: 1px solid #ccd8e9;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.integrated-report .report-input-card {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.integrated-report .privacy-note { background: #edf1ff; color: #2858e7; }
+.integrated-report .btn-submit { background: #285be7; }
+.my-reports-page {
+  max-width: none;
+  min-height: max(430px, calc(100dvh - 165px));
+  padding: clamp(20px, 3vw, 44px);
+  border-color: #d8e4f6;
+}
+.my-reports-page .data-list { margin-top: 14px; border-color: #d8e4f6; }
+.my-reports-page .data-row {
+  min-height: 74px;
+  padding-inline: 16px;
+  text-align: left;
+}
+.my-reports-page .data-copy { min-width: 0; }
+.my-reports-page .data-copy small { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 860px) {
+  .integrated-report .report-layout { grid-template-columns: minmax(0, 1fr); }
+  .my-reports-page .data-row { padding-inline: 4px; }
+}
+
+.map-guide { margin-top: 16px; }
+.map-guide h2 { margin: 0; font-size: 16px; }
+.map-dashboard .report-detail p { overflow-wrap: anywhere; white-space: pre-wrap; }
+.map-dashboard .report-detail time { color: #61748f; font-size: 13px; }
+
+.map-dashboard .page-heading { min-width: 0; }
+.map-dashboard .page-heading p { line-height: 1.55; white-space: normal; overflow-wrap: anywhere; }
+
+.map-dashboard .map-guide {
+  margin-top: 14px;
+  min-height: 164px;
+  padding: 22px 12px;
+  background: #fff;
+}
+.map-dashboard .map-guide h2 { font-size: 14px; }
+.map-dashboard .map-guide p { margin: 5px 0 0; font-size: 13px; line-height: 1.45; }
+.map-dashboard .map-guide .tip-icon { width: 32px; height: 32px; flex-basis: 32px; font-size: 16px; }
+
+.app-shell .map-home-link { display: flex; align-items: center; gap: 14px; color: inherit; text-decoration: none; }
+.map-dashboard button.stat-card { width: 100%; text-align: left; cursor: pointer; }
+.page-card .tabs { flex-wrap: wrap; }
+
+.map-dashboard .stat-icon-school { background: #ff007a; }
+.map-dashboard .stat-icon-cctv { background: #080580; }
+.map-dashboard .stat-icon-enforcement,
+.map-dashboard .stat-icon-report { background: transparent; }
+.map-dashboard .stat-icon svg { width: 26px; height: 30px; }

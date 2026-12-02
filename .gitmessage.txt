@@ -1,0 +1,7 @@
+# <type>(<scope>): <요약 50자 이내>  (RGN2-번호)
+#
+# 본문: 무엇을 왜 바꿨는지 (선택)
+#
+# type : feat fix docs style refactor test chore ci
+# scope: map report db ui docs (선택)
+# 예) feat(map): 100m 위험도 격자 표시 (RGN2-31)
